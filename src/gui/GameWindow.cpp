@@ -1,20 +1,37 @@
 #include "GameWindow.h"
 #include <SFML/Graphics.hpp>
+#include <fstream>
 
 using namespace sf;
 
 static constexpr int CELL_SIZE{ 32 };
 
 GameWindow::GameWindow(RenderWindow* window)
-    : field_{ difficulty_.rows, difficulty_.cols, difficulty_.mines }, window_{ window }, rWindow_{ window }, rButton_{ window }, active_{ true } {
+    : window_{ window }, rWindow_{ window }, rButton_{ window }, active_{ true } {
+
+    // to do
+    loadDifficulty();
+
     // меняем размер окна при переключении с начального
     window_->setSize({static_cast<unsigned int>(field_.rows()) * CELL_SIZE, static_cast<unsigned int>(field_.cols()) * CELL_SIZE + CELL_SIZE});
     FloatRect visibleArea({0.f, 0.f}, {static_cast<float>(field_.rows() * CELL_SIZE), static_cast<float>(field_.cols() * CELL_SIZE + CELL_SIZE)});
     window_->setView(View(visibleArea));
+
     if (!cellTexture_.loadFromFile("assets/textures/Minesweeper.jpg")) {
         // to do
     }
     cellTexture_.setSmooth(true);
+}
+
+void GameWindow::loadDifficulty() {
+    std::ifstream in("settings.txt");
+    if (!in.is_open()) {
+        difficulty_ = Difficulties::Beginner;
+    }
+    in >> difficulty_.rows;
+    in >> difficulty_.cols;
+    in >> difficulty_.mines;
+    field_ = { difficulty_.rows, difficulty_.cols, difficulty_.mines };
 }
 
 void GameWindow::run() {
@@ -124,11 +141,10 @@ void GameWindow::drawTimer() {
 
     FloatRect textBounds{ timeText.getLocalBounds() };
     float textWidth { textBounds.size.x };
-    float textHeight { textBounds.size.y };
     Vector2u windowSize { window_->getSize() };
     float x{ static_cast<float>(windowSize.x) - textWidth - 10};
     float y{ 0 };
-    timeText.setPosition({x, y});  // Позиция на экране
+    timeText.setPosition({ x, y });  // Позиция на экране
 
     if (clock_.getElapsedTime().asSeconds() >= 1.0f && field_.state() != Field::State::lost) {
         ++seconds_;
@@ -137,10 +153,25 @@ void GameWindow::drawTimer() {
     window_->draw(timeText);
 }
 
+void GameWindow::drawMinesLeft() {
+    Font font("assets/fonts/Monaco.ttf");
+    Text minesText(font);
+    minesText.setCharacterSize(CELL_SIZE);
+    minesText.setFillColor(Color::Black);
+    minesText.setStyle(Text::Bold);
+    minesText.setString(std::to_string(field_.mines_ - field_.marked_));
+    float x{ 10 };
+    float y{ 0 };
+    minesText.setPosition({ x, y });
+
+    window_->draw(minesText);
+}
+
 void GameWindow::render() {
     window_->clear(Color::White);
     drawField();
     drawTimer();
+    drawMinesLeft();
     rButton_.draw();
     if (resetWindowOpen_) {
         rWindow_.draw();
