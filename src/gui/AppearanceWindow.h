@@ -1,20 +1,8 @@
 #ifndef MINESWEEPER_APPEARANCEWINDOW_H
 #define MINESWEEPER_APPEARANCEWINDOW_H
 
-#include <SFML/Graphics.hpp>
-
-class SettingsButton {
-public:
-    bool inSettingsButton(int x, int y);
-    void setPosition(sf::Vector2f);
-    void draw(sf::RenderWindow* window);
-
-private:
-    float x_{};
-    float y_{};
-    int width_{ 30 };
-    int height_{ 30 };
-};
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Graphics/Text.hpp>
 
 class AppearanceWindow {
 public:
@@ -23,11 +11,11 @@ public:
 
 private:
     void eventHandler();
+    bool inSettingsButton(sf::Vector2i mousePos);
     void render();
 
     sf::RenderWindow window_{};
-    SettingsButton sButton_{};
-    // bool gOpen { false }; to do
+    sf::Text settingsText_;
 };
 
 #endif //MINESWEEPER_APPEARANCEWINDOW_H

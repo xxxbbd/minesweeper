@@ -24,13 +24,14 @@ GameWindow::GameWindow(RenderWindow* window)
 }
 
 void GameWindow::loadDifficulty() {
-    std::ifstream in("settings.txt");
-    if (!in.is_open()) {
+    std::ifstream in(DIFFICULTY_FILE);
+    if (in.is_open()) {
+        in >> difficulty_.rows;
+        in >> difficulty_.cols;
+        in >> difficulty_.mines;
+    } else {
         difficulty_ = Difficulties::Beginner;
     }
-    in >> difficulty_.rows;
-    in >> difficulty_.cols;
-    in >> difficulty_.mines;
     field_ = { difficulty_.rows, difficulty_.cols, difficulty_.mines };
 }
 
@@ -65,14 +66,14 @@ void GameWindow::eventHandler() {
             // Перезапуск игры
             if (resetWindowOpen_) {
                 if (mouseButtonPressed->button == Mouse::Button::Left) {
-                    if (rWindow_.inYesButton(pos.x, pos.y)) {
+                    if (rWindow_.inYesButton(pos)) {
                         resetWindowOpen_ = false;
                         field_.restart();
                         seconds_ = 0;
                         clock_.reset();
                         clock_.start();
                     }
-                    if (rWindow_.inNoButton(pos.x, pos.y)) {
+                    if (rWindow_.inNoButton(pos)) {
                         resetWindowOpen_ = false;;
                     }
                 }
@@ -81,7 +82,7 @@ void GameWindow::eventHandler() {
 
             // Перезапуск игры
             if (field_.state() == Field::State::lost) {
-                if (mouseButtonPressed->button == Mouse::Button::Left && rButton_.in(pos.x, pos.y)) {
+                if (mouseButtonPressed->button == Mouse::Button::Left && rButton_.in(pos)) {
                     field_.restart();
                     seconds_ = 0;
                     clock_.reset();
@@ -90,7 +91,7 @@ void GameWindow::eventHandler() {
                 return;
             }
 
-            if (rButton_.in(pos.x, pos.y)) {
+            if (rButton_.in(pos)) {
                 if (mouseButtonPressed->button == Mouse::Button::Left) {
                     resetWindowOpen_ = true;
                 }
