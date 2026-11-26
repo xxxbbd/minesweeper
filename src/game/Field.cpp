@@ -1,10 +1,12 @@
 #include "Field.h"
+
 #include <random>
+
 #include "Cell.h"
 
 Field::Field(int rows, int cols, int mines)
     : rows_ { rows }, cols_ { cols }, mines_{ mines } {
-    cells_.reserve(rows * cols);
+    cells_.resize(rows * cols);
 }
 
 void Field::reset(int rows, int cols, int mines) {
@@ -166,11 +168,11 @@ void Field::isWin() {
             }
         }
     }
-    state_ = State::won;
+    state_ = won;
 }
 
 void Field::lose() {
-    state_ = State::lost;
+    state_ = lost;
     for (int x { 0 }; x < rows_; ++x) {
         for (int y { 0 }; y < cols_; ++y) {
             // Показываем все непомеченные мины
