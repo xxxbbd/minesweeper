@@ -3,7 +3,7 @@
 #include <random>
 
 #include "Cell.h"
-
+#include "SoundManager.h"
 Field::Field(int rows, int cols, int mines)
     : rows_ { rows }, cols_ { cols }, mines_{ mines } {
     cells_.resize(rows * cols);
@@ -37,11 +37,18 @@ void Field::reveal(int row, int col) {
         state_ = playing;
     }
     if (c.mine()) {
+        SoundManager::getInstance().playExp();
         lose();
     } else {
         cascadeReveal(row, col);
         // to do
         isWin();
+        if (state_ = State::won) {
+            SoundManager::getInstance().playWin();
+        }
+        else {
+            SoundManager::getInstance().playClick();
+        }
     }
 }
 
@@ -57,6 +64,7 @@ void Field::flag(int row, int col) {
         c.setFlagged(false);
         --marked_;
     }
+    SoundManager::getInstance().playFlag();
 }
 
 void Field::cascadeReveal(int row, int col) {
@@ -103,6 +111,7 @@ void Field::chord(int row, int col) {
         const Cell& nC{ at(n.first, n.second) };
         if (!nC.open() && !nC.flagged() && nC.mine()) {
             // to do
+            SoundManager::getInstance().playExp();
             lose();
             return;
         }
