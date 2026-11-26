@@ -57,20 +57,12 @@ void ResetWindow::drawText() {
     window_->draw(noText_);
 }
 
-bool ResetWindow::inYesButton(int x, int y) const {
-    float xX{ yesText_.getPosition().x };
-    float yY{ yesText_.getPosition().y };
-    float width{ yesText_.getLocalBounds().size.x };
-    float height{ yesText_.getLocalBounds().size.y };
-    return xX <= x && x <= xX + width && yY <= y && y <= yY + height;
+bool ResetWindow::inYesButton(Vector2i mousePos) const {
+    return yesText_.getGlobalBounds().contains(Vector2f{ mousePos });
 }
 
-bool ResetWindow::inNoButton(int x, int y) const {
-    float xY{ noText_.getPosition().x };
-    float yY{ noText_.getPosition().y };
-    float width{ noText_.getLocalBounds().size.x };
-    float height{ noText_.getLocalBounds().size.y };
-    return xY <= x && x <= xY + width && yY <= y && y <= yY + height;
+bool ResetWindow::inNoButton(Vector2i mousePos) const {
+    return noText_.getGlobalBounds().contains(Vector2f{ mousePos });
 }
 
 void ResetWindow::draw() {

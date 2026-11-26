@@ -12,7 +12,7 @@ class ResetButton {
 public:
     explicit ResetButton(sf::RenderWindow*);
     void draw();
-    bool in(int x, int y);
+    bool in(sf::Vector2i mousePos);
 
 private:
     sf::RenderWindow* window_{};

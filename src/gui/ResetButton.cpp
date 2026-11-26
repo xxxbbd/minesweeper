@@ -9,12 +9,8 @@ ResetButton::ResetButton(sf::RenderWindow* window)
     resetTexture_.setSmooth(true);
 }
 
-bool ResetButton::in(int x, int y) {
-    float xX{ button_.getPosition().x };
-    float yY{ button_.getPosition().y };
-    float width{ button_.getLocalBounds().size.x };
-    float height{ button_.getLocalBounds().size.y };
-    return xX <= x && x <= xX + width && yY <= y && y <= yY + height;
+bool ResetButton::in(sf::Vector2i mousePos) {
+    return button_.getGlobalBounds().contains(sf::Vector2f{ mousePos });
 }
 
 void ResetButton::draw() {

@@ -1,7 +1,6 @@
 #include "Field.h"
 #include <random>
 #include "Cell.h"
-#include "SFML/Window/Keyboard.hpp"
 
 Field::Field(int rows, int cols, int mines)
     : rows_ { rows }, cols_ { cols }, mines_{ mines } {
@@ -14,6 +13,7 @@ void Field::reset(int rows, int cols, int mines) {
 
 void Field::restart() {
     state_ = ready;
+    marked_ = 0;
     // Сбрасываем все клетки
     for (int x { 0 }; x < rows_; ++x) {
         for (int y { 0 }; y < cols_; ++y) {
@@ -50,8 +50,10 @@ void Field::flag(int row, int col) {
     }
     if (!c.flagged()) {
         c.setFlagged(true);
+        ++marked_;
     } else {
         c.setFlagged(false);
+        --marked_;
     }
 }
 

@@ -1,29 +1,18 @@
 #include "AppearanceWindow.h"
+
 #include <SFML/Graphics.hpp>
+
 #include "GameWindow.h"
 #include "SettingsWindow.h"
 
 using namespace sf;
 
-bool SettingsButton::inSettingsButton(int x, int y) {
-    return x_ <= x && x <= x_ + width_
-            && y_ <= y && y <= y_ + height_;
-}
-
-void SettingsButton::setPosition(Vector2f pos) {
-    x_ = pos.x;
-    y_ = pos.y;
-}
-
-void SettingsButton::draw(RenderWindow* window) {
-    CircleShape shape(20.f);
-    shape.setFillColor(Color::Black);
-    shape.setPosition({ x_, y_ });
-    window->draw(shape);
-}
+static const Font font{ "assets/fonts/Monaco.ttf" };
 
 AppearanceWindow::AppearanceWindow()
-    : window_{VideoMode({384, 384}), "Minesweeper"} {}
+    : window_{ VideoMode({384, 384}), "Minesweeper" }, settingsText_{ font, L"Настройки", 24 } {
+    settingsText_.setFillColor(Color{ 202, 202, 202 });
+}
 
 void AppearanceWindow::run() {
     while (window_.isOpen()) {
@@ -39,7 +28,7 @@ void AppearanceWindow::eventHandler() {
         Vector2i pos = Mouse::getPosition(window_);
         if (const auto* mouseButtonPressed { event->getIf<Event::MouseButtonPressed>() }; mouseButtonPressed) {
 
-            if (mouseButtonPressed->button == Mouse::Button::Left && sButton_.inSettingsButton(pos.x, pos.y)) {
+            if (mouseButtonPressed->button == Mouse::Button::Left && inSettingsButton(pos)) {
                 SettingsWindow sWindow(&window_);
                 sWindow.run();
             }
@@ -51,34 +40,35 @@ void AppearanceWindow::eventHandler() {
     }
 }
 
-void AppearanceWindow::render() {
-    window_.clear(Color::White);
-    // Окно при запуске программы
-    RectangleShape startWindow(Vector2f(384.f, 384.f));
-    startWindow.setFillColor(Color::White);
-    startWindow.setPosition({ 0.f, 0.f });
+bool AppearanceWindow::inSettingsButton(Vector2i mousePos) {
+    return settingsText_.getGlobalBounds().contains(Vector2f{ mousePos });
+}
 
-    // Текст на главном экране
+void AppearanceWindow::render() {
+    window_.clear(Color{ 67, 67, 67 });
+
     Font font("assets/fonts/Monaco.ttf");
     Text startText(font);
     startText.setCharacterSize(32);
-    startText.setFillColor(Color::Black);
+    startText.setFillColor(Color{ 202, 202, 202 });
     startText.setStyle(Text::Bold);
     startText.setString("GO?");
 
     FloatRect textBounds{ startText.getLocalBounds() };
     float textWidth { textBounds.size.x };
     float textHeight { textBounds.size.y };
-    Vector2u windowSize { window_.getSize() };
-    float x{ static_cast<float>(windowSize.x) / 2 - textWidth / 2 };
-    float y{ static_cast<float>(windowSize.y) / 2 - textHeight / 2 };
+    float x{ (static_cast<float>(window_.getSize().x) - textWidth) / 2.f };
+    float y{ (static_cast<float>(window_.getSize().y) - textHeight) / 2.f };
     startText.setPosition({ x, y });
 
-    // Кнопка настройки
-    sButton_.setPosition({ 10.f, 10.f });
+    FloatRect settingsBounds{ settingsText_.getLocalBounds() };
+    float settingsWidth { settingsBounds.size.x };
+    float settingsHeight { settingsBounds.size.y };
+    float xX{ (static_cast<float>(window_.getSize().x) - settingsWidth) / 2.f - settingsBounds.position.x };
+    float yY{ (static_cast<float>(window_.getSize().y) - settingsHeight) / 2.f + 60.f};
+    settingsText_.setPosition({ xX, yY });
 
-    window_.draw(startWindow);
     window_.draw(startText);
-    sButton_.draw(&window_);
+    window_.draw(settingsText_);
     window_.display();
 }

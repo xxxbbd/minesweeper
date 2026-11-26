@@ -39,7 +39,7 @@ private:
     int rows_{ 0 };
     int cols_{ 0 };
     int mines_{ 0 };
-    int marked_{ 0 }; // to do
+    int marked_{ 0 };
     State state_{ ready };
 
     friend class GameWindow;

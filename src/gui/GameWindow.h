@@ -21,10 +21,11 @@ private:
     void eventHandler();
     void drawField();
     void drawTimer();
-    void drawResetButton();
+    void drawMinesLeft();
+    void loadDifficulty();
     void render();
 
-    Difficulty difficulty_{ Difficulties::Beginner };
+    Difficulty difficulty_{};
     Field field_{ 0, 0, 0 };
     sf::RenderWindow* window_{};
     sf::Clock clock_{};

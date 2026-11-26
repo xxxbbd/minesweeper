@@ -11,8 +11,8 @@ class ResetWindow {
 public:
     explicit ResetWindow(sf::RenderWindow*);
     void draw();
-    bool inYesButton(int x, int y) const;
-    bool inNoButton(int x, int y) const;
+    bool inYesButton(sf::Vector2i mousePos) const;
+    bool inNoButton(sf::Vector2i mousePos) const;
 
 private:
     void drawWindow();
