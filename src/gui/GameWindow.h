@@ -24,7 +24,7 @@ private:
     void drawResetButton();
     void render();
 
-    Difficulty difficulty_{ Difficulties::Intermediate };
+    Difficulty difficulty_{ Difficulties::Beginner };
     Field field_{ 0, 0, 0 };
     sf::RenderWindow* window_{};
     sf::Clock clock_{};
