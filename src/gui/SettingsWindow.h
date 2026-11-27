@@ -26,10 +26,10 @@ private:
     sf::Text intermediate_;
     sf::Text expert_;
     int selectedIdx_{ 0 };
-    static constexpr float startY_{ 120.f };
-    static constexpr float rowSpacing_{ 55.f };
-    static constexpr float textX_{ 65.f };
-    static constexpr float circleX_{ 315.f };
+    static constexpr float startY_{ 130.f };
+    static constexpr float rowSpacing_{ 70.f };
+    static constexpr float textX_{ 55.f };
+    static constexpr float circleX_{ 335.f };
     static constexpr float circleRadius_{ 9.f };
     bool active_{ false };
 };

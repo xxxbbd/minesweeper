@@ -88,9 +88,9 @@ bool SettingsWindow::inOption(int index, const Text& text, int x, int y) {
     float left{ textX_ - 8.f };
     float right{ circleX_ + circleRadius_ + 8.f };
 
-    float rowY{ startY_ + index * rowSpacing_ };
+    float rowY{ startY_ + static_cast<float>(index) * rowSpacing_ };
     float top{ textBounds.position.y - 6.f };
-    float bottom{ rowY + 42.f };
+    float bottom{ rowY + 44.f };
 
     FloatRect hitBox({ left, top }, { right - left, bottom - top });
     return hitBox.contains(Vector2f(static_cast<float>(x), static_cast<float>(y)));
@@ -105,33 +105,31 @@ void SettingsWindow::render() {
     Text title{ font, L"Уровень сложности:", 24 };
     title.setFillColor(Color{ 202, 202, 202 });
     FloatRect titleBounds{ title.getLocalBounds() };
-    title.setPosition({(static_cast<float>(window_->getSize().x) - titleBounds.size.x) / 2.f - titleBounds.position.x, 75.f});
+    title.setPosition({(static_cast<float>(window_->getSize().x) - titleBounds.size.x) / 2.f - titleBounds.position.x, 65.f});
     window_->draw(title);
 
     const std::array<std::reference_wrapper<Text>, 3> texts{ beginner_, intermediate_, expert_ };
-    constexpr std::array levels{ L"Новичок", L"Любитель", L"Профессионал" };
-    constexpr std::array descriptions{ L"Поле 8x8, 10 мин", L"Поле 16x16, 40 мин", L"Поле 30x16, 99 мин" };
 
-    for (int i{ 0 }; i < 3; ++i) {
-        float rowY{ startY_ + i * rowSpacing_ };
+    for (auto t : Difficulties::types) {
+        float rowY{ startY_ + t * rowSpacing_ };
 
-        Text& currentText{ texts[i].get() };
+        Text& currentText{ texts[t].get() };
         currentText.setCharacterSize(24);
         currentText.setFillColor(Color{ 202, 202, 202 });
-        currentText.setString(levels[i]);
+        currentText.setString(Difficulties::levels[t]);
         currentText.setPosition({ textX_, rowY });
         window_->draw(currentText);
 
-        Text descText(font, descriptions[i], 11);
+        Text descText(font, Difficulties::descriptions[t], 11);
         descText.setFillColor(Color{ 202, 202, 202 });
-        descText.setPosition({ textX_, rowY + 24.f });
+        descText.setPosition({ textX_, rowY + 26.f });
         window_->draw(descText);
 
-        FloatRect titleLocal = currentText.getLocalBounds();
-        FloatRect descLocal = descText.getLocalBounds();
-        float blockTop = rowY + titleLocal.position.y;
-        float blockBottom = (rowY + 24.f) + descLocal.position.y + descLocal.size.y;
-        float centerY = (blockTop + blockBottom) / 2.f;
+        FloatRect titleLocal{ currentText.getLocalBounds() };
+        FloatRect descLocal{ descText.getLocalBounds() };
+        float blockTop{ rowY + titleLocal.position.y };
+        float blockBottom{ rowY + 26.f + descLocal.position.y + descLocal.size.y };
+        float centerY{ (blockTop + blockBottom) / 2.f };
 
         CircleShape outerCircle(circleRadius_);
         outerCircle.setOrigin({ circleRadius_, circleRadius_ });
@@ -141,7 +139,7 @@ void SettingsWindow::render() {
         outerCircle.setOutlineColor(Color{ 202, 202, 202 });
         window_->draw(outerCircle);
 
-        if (i == selectedIdx_) {
+        if (t == selectedIdx_) {
             float innerRadius{ 5.5f };
             CircleShape innerCircle(innerRadius);
             innerCircle.setOrigin({ innerRadius, innerRadius });

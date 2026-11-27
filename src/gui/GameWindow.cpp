@@ -1,10 +1,12 @@
 #include "GameWindow.h"
+
 #include <SFML/Graphics.hpp>
 #include <fstream>
 
 using namespace sf;
 
 static constexpr int CELL_SIZE{ 32 };
+static const Font font{ "assets/fonts/Monaco.ttf" };
 
 GameWindow::GameWindow(RenderWindow* window)
     : window_{ window }, rWindow_{ window }, rButton_{ window }, active_{ true } {
@@ -129,10 +131,9 @@ void GameWindow::drawField() {
 }
 
 void GameWindow::drawTimer() {
-    Font font("assets/fonts/Monaco.ttf");
     Text timeText(font);
-    timeText.setCharacterSize(CELL_SIZE);       // Размер текста в пикселях
-    timeText.setFillColor(Color::Black);        // Цвет текста
+    timeText.setCharacterSize(24);
+    timeText.setFillColor(Color::Black);
     timeText.setStyle(Text::Bold);
 
     if (seconds_ < 10) { timeText.setString("00" + std::to_string(seconds_)); }
@@ -147,7 +148,7 @@ void GameWindow::drawTimer() {
     float y{ 0 };
     timeText.setPosition({ x, y });  // Позиция на экране
 
-    if (clock_.getElapsedTime().asSeconds() >= 1.0f && field_.state() != Field::State::lost) {
+    if (clock_.getElapsedTime().asSeconds() >= 1.0f && field_.state() == Field::State::playing) {
         ++seconds_;
         clock_.restart(); // Перезапускаем таймер
     }
@@ -155,9 +156,8 @@ void GameWindow::drawTimer() {
 }
 
 void GameWindow::drawMinesLeft() {
-    Font font("assets/fonts/Monaco.ttf");
     Text minesText(font);
-    minesText.setCharacterSize(CELL_SIZE);
+    minesText.setCharacterSize(24);
     minesText.setFillColor(Color::Black);
     minesText.setStyle(Text::Bold);
     minesText.setString(std::to_string(field_.mines_ - field_.marked_));
@@ -169,7 +169,7 @@ void GameWindow::drawMinesLeft() {
 }
 
 void GameWindow::render() {
-    window_->clear(Color::White);
+    window_->clear(Color{ 167, 167, 167 });
     drawField();
     drawTimer();
     drawMinesLeft();
