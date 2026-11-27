@@ -1,7 +1,9 @@
 #include "GameWindow.h"
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <fstream>
+#include <iostream>
 
 using namespace sf;
 
@@ -19,10 +21,27 @@ GameWindow::GameWindow(RenderWindow* window)
     FloatRect visibleArea({0.f, 0.f}, {static_cast<float>(field_.rows() * CELL_SIZE), static_cast<float>(field_.cols() * CELL_SIZE + CELL_SIZE)});
     window_->setView(View(visibleArea));
 
-    if (!cellTexture_.loadFromFile("assets/textures/Minesweeper.jpg")) {
-        // to do
+    const std::array<std::string, 13> cellFiles = {
+        "assets/textures/celldown.png",   // 0  — открытая пустая
+    "assets/textures/cell1.png",      // 1
+    "assets/textures/cell2.png",      // 2
+    "assets/textures/cell3.png",      // 3
+    "assets/textures/cell4.png",      // 4
+    "assets/textures/cell5.png",      // 5
+    "assets/textures/cell6.png",      // 6
+    "assets/textures/cell7.png",      // 7
+    "assets/textures/cell8.png",      // 8
+    "assets/textures/cellmine.png",   // 9  — мина
+    "assets/textures/cellup.png",     // 10 — закрытая
+    "assets/textures/cellflag.png",    // 11 — флаг
+        "assets/textures/falsemine.png",    // 12 — взорванная мина
+    };
+    for (size_t i = 0; i<cellFiles.size(); ++i) {
+       if (!cellTextures_[i].loadFromFile(cellFiles[i])) {
+          std::cerr << "[GameWindow] Error with loading: " << cellFiles[i] << "\n";
+       }
+        cellTextures_[i].setSmooth(true);
     }
-    cellTexture_.setSmooth(true);
 }
 
 void GameWindow::loadDifficulty() {
@@ -114,17 +133,37 @@ void GameWindow::eventHandler() {
 }
 
 void GameWindow::drawField() {
-    Sprite cellSprite{ cellTexture_ };
-    for (int x { 0 }; x < field_.rows(); ++x) {
-        for (int y { 0 }; y < field_.cols(); ++y) {
-            int cellId { 10 };
+    for (int x = 0; x < field_.rows(); ++x) {
+        for (int y = 0; y < field_.cols(); ++y) {
+            int cellId = 10;
             if (field_.at(x, y).open()) {
-                cellId = field_.at(x, y).mine() ? 9 : field_.at(x, y).minesAround();
+                if (field_.at(x, y).mine()) {
+                    if (field_.isExploded(x,y)) {
+                        cellId = 12;
+                    } else {
+                        cellId = 9;
+                    }
+                } else {
+                    cellId = field_.at(x, y).minesAround();
+                }
             } else if (field_.at(x, y).flagged()) {
                 cellId = 11;
             }
-            cellSprite.setTextureRect(IntRect({cellId * CELL_SIZE, 0}, {CELL_SIZE, CELL_SIZE}));
-            cellSprite.setPosition({ static_cast<float>(x * CELL_SIZE), static_cast<float>((y * CELL_SIZE) + CELL_SIZE)});
+            if (cellId < 0 || cellId >= static_cast<int>(cellTextures_.size())) {
+                cellId = 10;
+            }
+
+            sf::Sprite cellSprite(cellTextures_[cellId]);
+
+            Vector2u texSize = cellTextures_[cellId].getSize();
+            cellSprite.setScale(Vector2f{
+                static_cast<float>(CELL_SIZE) / texSize.x,
+                static_cast<float>(CELL_SIZE) / texSize.y
+            });
+            cellSprite.setPosition({
+                static_cast<float>(x * CELL_SIZE),
+                static_cast<float>((y * CELL_SIZE) + CELL_SIZE)
+            });
             window_->draw(cellSprite);
         }
     }
@@ -173,6 +212,15 @@ void GameWindow::render() {
     drawField();
     drawTimer();
     drawMinesLeft();
+    if (field_.state() == Field::State::lost) {
+        rButton_.setFace(ResetButton::Face::Lost);
+    } else if (field_.state() == Field::State::won) {
+        rButton_.setFace(ResetButton::Face::Won);
+    } else if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+        rButton_.setFace(ResetButton::Face::Pressed);
+    } else {
+        rButton_.setFace(ResetButton::Face::Idle);
+    }
     rButton_.draw();
     if (resetWindowOpen_) {
         rWindow_.draw();

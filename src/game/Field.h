@@ -26,6 +26,9 @@ public:
     int rows() const;
     int cols() const;
     const Cell& at(int row, int col) const;
+    bool isExploded(int row, int col) const {
+        return row == explodeRow_ && col == explodeCol_;
+    }
 
 private:
     Cell& cell(int row, int col);
@@ -42,6 +45,8 @@ private:
     int mines_{ 0 };
     int marked_{ 0 };
     State state_{ ready };
+    int explodeRow_{-1};
+    int explodeCol_{-1};
 
     friend class GameWindow;
 };

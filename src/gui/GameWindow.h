@@ -7,6 +7,7 @@
 #include "../game/Difficulty.h"
 #include "ResetWindow.h"
 #include "ResetButton.h"
+#include <array>
 
 namespace sf {
     class RenderWindow;
@@ -30,7 +31,7 @@ private:
     sf::RenderWindow* window_{};
     sf::Clock clock_{};
     ResetWindow rWindow_;
-    sf::Texture cellTexture_{};
+    std::array<sf::Texture, 13> cellTextures_;
     ResetButton rButton_;
     int seconds_{ 0 };
     bool resetWindowOpen_{ false };

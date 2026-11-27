@@ -37,6 +37,8 @@ void Field::reveal(int row, int col) {
         state_ = playing;
     }
     if (c.mine()) {
+        explodeRow_=row;
+        explodeCol_=col;
         SoundManager::getInstance().playExp();
         lose();
     } else {
@@ -111,6 +113,8 @@ void Field::chord(int row, int col) {
         const Cell& nC{ at(n.first, n.second) };
         if (!nC.open() && !nC.flagged() && nC.mine()) {
             // to do
+            explodeRow_ = n.first;
+            explodeCol_ = n.second;
             SoundManager::getInstance().playExp();
             lose();
             return;
