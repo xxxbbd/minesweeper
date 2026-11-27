@@ -22,19 +22,19 @@ GameWindow::GameWindow(RenderWindow* window)
     window_->setView(View(visibleArea));
 
     const std::array<std::string, 13> cellFiles = {
-        "assets/textures/celldown.png",   // 0  — открытая пустая
-    "assets/textures/cell1.png",      // 1
-    "assets/textures/cell2.png",      // 2
-    "assets/textures/cell3.png",      // 3
-    "assets/textures/cell4.png",      // 4
-    "assets/textures/cell5.png",      // 5
-    "assets/textures/cell6.png",      // 6
-    "assets/textures/cell7.png",      // 7
-    "assets/textures/cell8.png",      // 8
-    "assets/textures/cellmine.png",   // 9  — мина
-    "assets/textures/cellup.png",     // 10 — закрытая
-    "assets/textures/cellflag.png",    // 11 — флаг
-        "assets/textures/falsemine.png",    // 12 — взорванная мина
+        "assets/textures/new/celldown.png",   // 0  — открытая пустая
+    "assets/textures/new/cell1.png",      // 1
+    "assets/textures/new/cell2.png",      // 2
+    "assets/textures/new/cell3.png",      // 3
+    "assets/textures/new/cell4.png",      // 4
+    "assets/textures/new/cell5.png",      // 5
+    "assets/textures/new/cell6.png",      // 6
+    "assets/textures/new/cell7.png",      // 7
+    "assets/textures/new/cell8.png",      // 8
+    "assets/textures/new/cellmine.png",   // 9  — мина
+    "assets/textures/new/cellup.png",     // 10 — закрытая
+    "assets/textures/new/cellflag.png",    // 11 — флаг
+        "assets/textures/new/falsemine.png",    // 12 — взорванная мина
     };
     for (size_t i = 0; i<cellFiles.size(); ++i) {
        if (!cellTextures_[i].loadFromFile(cellFiles[i])) {
