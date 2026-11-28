@@ -6,19 +6,21 @@
 
 using namespace sf;
 
+namespace {
+    const std::array<std::string, 5> faceFiles{
+        "assets/textures/smileface-1.png",     // 0 Idle
+        "assets/textures/smilefacedown-1.png", // 1 Pressed
+        "assets/textures/winface-1.png",       // 2 Won
+        "assets/textures/lostface-1.png",      // 3 Lost
+        "assets/textures/clickface-1.png"      // 4 Hover
+    };
+}
+
 ResetButton::ResetButton(RenderWindow* window)
     : window_{ window }
     , currentFace_{ Face::Idle } {
 
-    const std::array<std::string, 5> faceFiles = {
-        "assets/textures/new/smileface-1.png",     // 0 Idle
-        "assets/textures/new/smilefacedown-1.png", // 1 Pressed
-        "assets/textures/new/winface-1.png",       // 2 Won
-        "assets/textures/new/lostface-1.png",      // 3 Lost
-        "assets/textures/new/clickface-1.png"      // 4 Hover
-    };
-
-    for (size_t i = 0; i < faceFiles.size(); ++i) {
+    for (size_t i{ 0 }; i < faceFiles.size(); ++i) {
         if (!faces_[i].loadFromFile(faceFiles[i])) {
             std::cerr << "[ResetButton] Error with loading: " << faceFiles[i] << "\n";
         }
