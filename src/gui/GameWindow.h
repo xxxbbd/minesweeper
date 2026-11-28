@@ -9,6 +9,7 @@
 #include "ResetWindow.h"
 #include "../game/Difficulty.h"
 #include "../game/Field.h"
+#include "../game/LeaderboardClient.h"
 
 namespace sf {
     class RenderWindow;
@@ -17,6 +18,7 @@ namespace sf {
 class GameWindow {
 public:
     explicit GameWindow(sf::RenderWindow*);
+    ~GameWindow();
     void run();
 
 private:
@@ -40,6 +42,17 @@ private:
     int seconds_{ 0 };
     bool resetWindowOpen_{ false };
     bool active_{ false };
+    LeaderboardClient* client_{ nullptr };
+    bool gameWonSent_{ false };
+    std::string getDifficultyString();
+    bool waitingForName_ { false };
+    std::string inputName_;
+    sf::Text* nameInputText_{ nullptr };
+    sf::Text* namePromptText_{ nullptr };
+    bool showingLeaderboard_{ false };
+    std::vector<ScoreEntry> leaderboard_;
+    sf::Text* leaderboardText_{ nullptr };
+    void drawLeaderboard();
 };
 
 #endif //MINESWEEPER_GAMEWINDOW_H

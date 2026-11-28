@@ -21,7 +21,7 @@ namespace Difficulties {
     };
     constexpr std::array types{ beginner, intermediate, expert };
     constexpr std::array levels{ L"Новичок", L"Любитель", L"Профессионал" };
-    constexpr std::array descriptions{ L"Поле 8x8, 10 мин", L"Поле 16x16, 40 мин", L"Поле 30x16, 99 мин" };
+    constexpr std::array descriptions{ L"Поле 9x9, 10 мин", L"Поле 16x16, 40 мин", L"Поле 30x16, 99 мин" };
 }
 
 inline constexpr auto DIFFICULTY_FILE{ "difficulty.txt" };

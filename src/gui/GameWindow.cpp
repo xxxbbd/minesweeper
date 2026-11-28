@@ -34,7 +34,8 @@ GameWindow::GameWindow(RenderWindow* window)
     , rButton_{ window }
     , time_{ font, "0", 24 }
     , minesLeft_{ font, "0", 24 }
-    , active_{ true } {
+    , active_{ true }
+    , client_{ new LeaderboardClient("127.0.0.1") } {
 
     loadDifficulty();
     loadTextures();
@@ -50,6 +51,24 @@ GameWindow::GameWindow(RenderWindow* window)
     minesLeft_.setFillColor(Color::Black);
     minesLeft_.setStyle(Text::Bold);
     minesLeft_.setPosition({ 10, 0 });
+
+    nameInputText_ = new sf::Text(font, "", 24);
+    nameInputText_->setFillColor(Color::Black);
+    nameInputText_->setPosition({100, 200});
+
+    namePromptText_ = new sf::Text(font, "Enter your name:", 20);
+    namePromptText_->setFillColor(Color::Black);
+    namePromptText_->setPosition({100, 150});
+
+    leaderboardText_ = new sf::Text(font, "", 16);
+    leaderboardText_->setFillColor(Color::White);
+}
+
+GameWindow::~GameWindow() {
+    delete client_;
+    delete nameInputText_;
+    delete namePromptText_;
+    delete leaderboardText_;
 }
 
 Difficulty GameWindow::loadDifficulty() {
@@ -83,6 +102,40 @@ void GameWindow::run() {
 
 void GameWindow::eventHandler() {
     while (const std::optional event{ window_->pollEvent() }) {
+        if (waitingForName_) {
+            if (event->is<Event::KeyPressed>()) {
+                auto key = event->getIf<Event::KeyPressed>();
+                if (key->scancode == sf::Keyboard::Scancode::Enter) {
+                    if (!inputName_.empty()) {
+                        waitingForName_ = false;
+                        if (client_) {
+                            std::cout << "[GAME] Sending score for: " << inputName_ << "\n";
+                            client_->submitScore(inputName_, seconds_, getDifficultyString());
+                        }
+                    }
+                } else if (key->scancode == sf::Keyboard::Scancode::Backspace) {
+                    if (!inputName_.empty()) {
+                        inputName_.pop_back();
+                    }
+                } else if (key->scancode >= sf::Keyboard::Scancode::A && key->scancode <= sf::Keyboard::Scancode::Z) {
+                    inputName_ += static_cast<char>('A' + (static_cast<int>(key->scancode) - static_cast<int>(sf::Keyboard::Scancode::A)));
+                }
+                nameInputText_->setString(inputName_ + "_");
+            }
+            return;
+        }
+        if (event->is<Event::KeyPressed>()) {
+            auto key = event->getIf<Event::KeyPressed>();
+            if (key->scancode == sf::Keyboard::Scancode::L ||
+                key->scancode == sf::Keyboard::Scancode::Escape) {
+                if (showingLeaderboard_) {
+                    showingLeaderboard_ = false;
+                } else if (client_) {
+                    leaderboard_ = client_->getTopScores();
+                    showingLeaderboard_ = true;
+                }
+                }
+        }
         if (event->is<Event::Closed>()) {
             // to do
             active_ = false;
@@ -98,7 +151,7 @@ void GameWindow::eventHandler() {
         int y{ pos.y / CELL_SIZE - 1 }; // -1 так как y = 0 под таймер
 
         // Определяем, была ли нажата кнопка мыши (на клетку)?
-        if (const auto* mouseButtonPressed{ event->getIf<Event::MouseButtonPressed>() }; mouseButtonPressed != nullptr) {
+        if (const auto* mouseButtonPressed{ event->getIf<Event::MouseButtonPressed>() }; mouseButtonPressed != nullptr && !showingLeaderboard_) {
 
             // Перезапуск игры
             if (resetWindowOpen_) {
@@ -109,6 +162,7 @@ void GameWindow::eventHandler() {
                         seconds_ = 0;
                         clock_.reset();
                         clock_.start();
+                        gameWonSent_ = false;
                     }
                     if (rWindow_.inNoButton(pos)) {
                         resetWindowOpen_ = false;;
@@ -124,6 +178,7 @@ void GameWindow::eventHandler() {
                     seconds_ = 0;
                     clock_.reset();
                     clock_.start();
+                    gameWonSent_ = false;
                 }
                 return;
             }
@@ -145,6 +200,13 @@ void GameWindow::eventHandler() {
                 }
             }
         }
+    }
+    if (field_.state() == Field::State::won && !gameWonSent_) {
+        gameWonSent_ = true;
+        waitingForName_ = true;
+        inputName_.clear();
+        nameInputText_->setString("_");
+        std::cout << "[GAME] Win detected! Waiting for name input...\n";
     }
 }
 
@@ -223,5 +285,79 @@ void GameWindow::render() {
     if (resetWindowOpen_) {
         rWindow_.draw();
     }
+    if (showingLeaderboard_) {
+        drawLeaderboard();
+    }
+    if (waitingForName_) {
+        auto windowSize = window_->getSize();
+        float boxWidth{ 200.f };
+        float boxHeight{ 40.f };
+        float boxX{ (windowSize.x - boxWidth) / 2.f };
+        float boxY{ (windowSize.y - boxHeight) / 2.f };
+
+        sf::RectangleShape inputBox({boxWidth, boxHeight});
+        inputBox.setFillColor(Color::White);
+        inputBox.setOutlineColor(Color::Black);
+        inputBox.setOutlineThickness(2);
+        inputBox.setPosition({boxX, boxY});
+        window_->draw(inputBox);
+
+        namePromptText_->setPosition({boxX + 10, boxY - 30});
+        nameInputText_->setPosition({boxX + 10, boxY + 8});
+        window_->draw(*namePromptText_);
+        window_->draw(*nameInputText_);
+    }
+
     window_->display();
+}
+
+std::string GameWindow::getDifficultyString() {
+    if (field_.rows() == 9 && field_.cols() == 9 && field_.mines_ == 10) {
+        return "Beginner";
+    }
+    else if (field_.rows() == 16 && field_.cols() == 16 && field_.mines_ == 40) {
+        return "Intermediate";
+    }
+    else if (field_.rows() == 16 && field_.cols() == 30 && field_.mines_ == 99) {
+       return "Expert";
+    }
+    return "Custom"; //его нет пока но может допилим
+}
+
+void GameWindow::drawLeaderboard() {
+    auto windowSize = window_->getSize();
+    float boxWidth{ 260.f };
+    float boxHeight{ 320.f };
+    float boxX{ (windowSize.x - boxWidth) / 2.f };
+    float boxY{ (windowSize.y - boxHeight) / 2.f };
+
+    sf::RectangleShape dim({static_cast<float>(windowSize.x), static_cast<float>(windowSize.y)});
+    dim.setFillColor(Color(0, 0, 0, 150));
+    window_->draw(dim);
+
+    sf::RectangleShape panel({boxWidth, boxHeight});
+    panel.setPosition({boxX, boxY});
+    panel.setFillColor(Color(40, 40, 40));
+    panel.setOutlineColor(Color::White);
+    panel.setOutlineThickness(2);
+    window_->draw(panel);
+
+    sf::Text title(font, "TOP 10  [L/Esc]", 18);
+    title.setFillColor(Color::Yellow);
+    title.setPosition({boxX + 10, boxY + 8});
+    window_->draw(title);
+
+    std::string lines;
+    if (leaderboard_.empty()) {
+        lines = "No records yet";
+    } else {
+        for (size_t i{ 0 }; i < leaderboard_.size(); ++i) {
+            lines += std::to_string(i + 1) + ". " + leaderboard_[i].name +
+                     "  " + std::to_string(leaderboard_[i].time) + "s  " +
+                     leaderboard_[i].difficulty + "\n";
+        }
+    }
+    leaderboardText_->setString(lines);
+    leaderboardText_->setPosition({boxX + 10, boxY + 40});
+    window_->draw(*leaderboardText_);
 }
