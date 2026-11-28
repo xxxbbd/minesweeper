@@ -23,7 +23,7 @@ private:
     bool connected_{ false };
     std::string host_;
     unsigned short port_;
-    void reconnect();
+    void connectToServer();
 };
 
 #endif

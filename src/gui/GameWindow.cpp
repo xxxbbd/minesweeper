@@ -108,10 +108,15 @@ void GameWindow::eventHandler() {
                 if (key->scancode == sf::Keyboard::Scancode::Enter) {
                     if (!inputName_.empty()) {
                         waitingForName_ = false;
+                        isSendingScore_ = true;   // ← ДОБАВЛЕНО
                         if (client_) {
-                            std::cout << "[GAME] Sending score for: " << inputName_ << "\n";
-                            client_->submitScore(inputName_, seconds_, getDifficultyString());
+                            std::cout << "[GAME] Sending score for: " << inputName_ << " time=" << seconds_ << "\n";
+                            bool ok = client_->submitScore(inputName_, seconds_, getDifficultyString());
+                            std::cout << "[DEBUG] submitScore returned: " << ok << "\n";
+                        } else {
+                            std::cout << "[DEBUG] client_ is NULL!\n";
                         }
+                        isSendingScore_ = false;   // ← ДОБАВЛЕНО
                     }
                 } else if (key->scancode == sf::Keyboard::Scancode::Backspace) {
                     if (!inputName_.empty()) {
@@ -130,7 +135,7 @@ void GameWindow::eventHandler() {
                 key->scancode == sf::Keyboard::Scancode::Escape) {
                 if (showingLeaderboard_) {
                     showingLeaderboard_ = false;
-                } else if (client_) {
+                } else if (client_ && !isSendingScore_) {
                     leaderboard_ = client_->getTopScores();
                     showingLeaderboard_ = true;
                 }
@@ -163,6 +168,8 @@ void GameWindow::eventHandler() {
                         clock_.reset();
                         clock_.start();
                         gameWonSent_ = false;
+                        waitingForName_ = false;
+                        std::cout << "[DEBUG] Restarted via Yes. Flags reset.\n";
                     }
                     if (rWindow_.inNoButton(pos)) {
                         resetWindowOpen_ = false;;
@@ -170,8 +177,6 @@ void GameWindow::eventHandler() {
                 }
                 return;
             }
-
-            // Перезапуск игры
             if (field_.state() == Field::State::lost) {
                 if (mouseButtonPressed->button == Mouse::Button::Left && rButton_.in(pos)) {
                     field_.restart();
@@ -179,6 +184,8 @@ void GameWindow::eventHandler() {
                     clock_.reset();
                     clock_.start();
                     gameWonSent_ = false;
+                    waitingForName_ = false;
+                    std::cout << "[DEBUG] Restarted after loss. Flags reset.\n";
                 }
                 return;
             }
@@ -202,6 +209,8 @@ void GameWindow::eventHandler() {
         }
     }
     if (field_.state() == Field::State::won && !gameWonSent_) {
+        std::cout << "[DEBUG] Win detected. gameWonSent_=" << gameWonSent_
+                  << ", waitingForName_=" << waitingForName_ << "\n";
         gameWonSent_ = true;
         waitingForName_ = true;
         inputName_.clear();

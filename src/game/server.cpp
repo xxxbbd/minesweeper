@@ -94,10 +94,13 @@ int main() {
         std::cerr << "Failed to listen on port " << PORT << "\n";
         return 1;
     }
+
     std::cout << "=== LEADERBOARD SERVER ===\n";
     std::cout << "Listening on port " << PORT << "\n";
     std::cout << "Waiting for clients...\n\n";
+
     while (true) {
+        std::cout << "[DEBUG] Server waiting for accept...\n";
         sf::TcpSocket client;
         if (listener.accept(client) != sf::Socket::Status::Done) {
             std::cerr << "Accept failed\n";
@@ -105,19 +108,27 @@ int main() {
         }
         std::cout << "[+] Client connected\n";
         sf::Packet packet;
+        std::cout << "[DEBUG] Server waiting for receive...\n";
         if (client.receive(packet) == sf::Socket::Status::Done) {
             std::string cmd;
             packet >> cmd;
             std::cout << "[<] " << cmd << "\n";
-            std::string response{ handleCommand(cmd) };
+            std::string response = handleCommand(cmd);
             sf::Packet out;
             out << response;
+            std::cout << "[DEBUG] Server sending response: " << response << "\n";
             if (client.send(out) != sf::Socket::Status::Done) {
                 std::cerr << "Send failed\n";
+            } else {
+                std::cout << "[DEBUG] Server send OK\n";
             }
+        } else {
+            std::cout << "[DEBUG] Server receive failed\n";
         }
+
         client.disconnect();
         std::cout << "[-] Client disconnected\n\n";
     }
+
     return 0;
 }

@@ -50,6 +50,7 @@ private:
     sf::Text* nameInputText_{ nullptr };
     sf::Text* namePromptText_{ nullptr };
     bool showingLeaderboard_{ false };
+    bool isSendingScore_{ false };
     std::vector<ScoreEntry> leaderboard_;
     sf::Text* leaderboardText_{ nullptr };
     void drawLeaderboard();
