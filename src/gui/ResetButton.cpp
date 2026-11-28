@@ -1,13 +1,14 @@
 #include "ResetButton.h"
+
+#include <iostream>
 #include <SFML/Graphics.hpp>
 #include <SFML/Window/Mouse.hpp>
-#include <iostream>
 
 using namespace sf;
 
 ResetButton::ResetButton(RenderWindow* window)
-    : window_{ window },
-      currentFace_{ Face::Idle } {
+    : window_{ window }
+    , currentFace_{ Face::Idle } {
 
     const std::array<std::string, 5> faceFiles = {
         "assets/textures/new/smileface-1.png",     // 0 Idle
@@ -29,7 +30,7 @@ ResetButton::ResetButton(RenderWindow* window)
     frame_.setOutlineColor(Color{ 80, 80, 80 });
     frame_.setOutlineThickness(2.f);
 
-    icon_ = std::make_unique<sf::Sprite>(faces_[0]);
+    icon_ = std::make_unique<Sprite>(faces_[0]);
 }
 
 void ResetButton::setFace(Face face) {
@@ -42,20 +43,20 @@ bool ResetButton::in(Vector2i mousePos) {
 }
 
 void ResetButton::draw() {
-    Vector2u win = window_->getSize();
-    float cx = static_cast<float>(win.x) / 2.f;
+    Vector2u win{ window_->getSize() };
+    float cx{ static_cast<float>(win.x) / 2.f };
 
     frame_.setPosition({ cx - BIN_SIZE / 2.f, 0.f });
     window_->draw(frame_);
 
-    Vector2i mouse = Mouse::getPosition(*window_);
-    int idx = static_cast<int>(currentFace_);
+    Vector2i mouse{ Mouse::getPosition(*window_) };
+    int idx{ static_cast<int>(currentFace_) };
     if (currentFace_ == Face::Idle && in(mouse)) {
         idx = static_cast<int>(Face::Hover);
     }
 
     icon_->setTexture(faces_[idx]);
-    Vector2u texSize = faces_[idx].getSize();
+    Vector2u texSize{ faces_[idx].getSize() };
 
     icon_->setScale(Vector2f{ BIN_SIZE / texSize.x, BIN_SIZE / texSize.y });
     icon_->setPosition({ cx - BIN_SIZE / 2.f, 0.f });

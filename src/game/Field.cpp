@@ -4,13 +4,15 @@
 
 #include "Cell.h"
 #include "SoundManager.h"
+
 Field::Field(int rows, int cols, int mines)
     : rows_ { rows }, cols_ { cols }, mines_{ mines } {
-    cells_.resize(rows * cols);
+    cells_.resize(rows_ * cols_);
 }
 
-void Field::reset(int rows, int cols, int mines) {
-    // to do
+Field::Field(Difficulty d)
+    : rows_{ d.rows }, cols_{ d.cols }, mines_{ d.mines } {
+    cells_.resize(rows_ * cols_);
 }
 
 void Field::restart() {
@@ -45,7 +47,7 @@ void Field::reveal(int row, int col) {
         cascadeReveal(row, col);
         // to do
         isWin();
-        if (state_ = State::won) {
+        if (state_ == won) {
             SoundManager::getInstance().playWin();
         }
         else {
@@ -79,7 +81,6 @@ void Field::cascadeReveal(int row, int col) {
             continue;
         }
         c.setOpen();
-        // ++marked_; to do
 
         // если вокруг нет мин, добавляем в очередь соседние клетки
         if (c.minesAround() == 0) {
@@ -127,7 +128,6 @@ void Field::chord(int row, int col) {
 }
 
 Field::State Field::state() const { return state_; }
-
 int Field::rows() const { return rows_; }
 int Field::cols() const { return cols_; }
 
@@ -139,7 +139,6 @@ Cell& Field::cell(int row, int col) {
     return cells_[row * cols_ + col];
 }
 
-// Расставляем мины
 void Field::placeMines(int row, int col) {
     int placed{ 0 };
     std::random_device rd{};
@@ -156,8 +155,8 @@ void Field::placeMines(int row, int col) {
         cell(x, y).setMine();
         ++placed;
     }
-    for (int x { 0 }; x < rows_; ++x) {
-        for (int y { 0 }; y < cols_; ++y) {
+    for (int x{ 0 }; x < rows_; ++x) {
+        for (int y{ 0 }; y < cols_; ++y) {
             if (at(x, y).mine()) {
                 continue;
             }
@@ -173,8 +172,8 @@ void Field::placeMines(int row, int col) {
 }
 
 void Field::isWin() {
-    for (int x { 0 }; x < rows_; ++x) {
-        for (int y { 0 }; y < cols_; ++y) {
+    for (int x{ 0 }; x < rows_; ++x) {
+        for (int y{ 0 }; y < cols_; ++y) {
             // Если осталась хоть бы одна нераскрытая безопасная клетка, то игра продолжается
             if (!cell(x, y).open() && !cell(x, y).mine()) {
                 return;
@@ -209,4 +208,8 @@ std::vector<std::pair<int, int>> Field::getNeighbours(int row, int col) {
         }
     }
     return v;
+}
+
+bool Field::isExploded(int row, int col) const {
+    return row == explodeRow_ && col == explodeCol_;
 }

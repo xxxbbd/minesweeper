@@ -7,53 +7,69 @@
 
 using namespace sf;
 
-static constexpr int CELL_SIZE{ 32 };
-static const Font font{ "assets/fonts/Monaco.ttf" };
+namespace {
+    constexpr int CELL_SIZE{ 32 };
+    const Font font{ "assets/fonts/Monaco.ttf" };
+    const std::array<std::string, 13> cellFiles{
+        "assets/textures/celldown.png",   // 0  — открытая пустая
+        "assets/textures/cell1.png",      // 1
+        "assets/textures/cell2.png",      // 2
+        "assets/textures/cell3.png",      // 3
+        "assets/textures/cell4.png",      // 4
+        "assets/textures/cell5.png",      // 5
+        "assets/textures/cell6.png",      // 6
+        "assets/textures/cell7.png",      // 7
+        "assets/textures/cell8.png",      // 8
+        "assets/textures/cellmine.png",   // 9  — мина
+        "assets/textures/cellup.png",     // 10 — закрытая
+        "assets/textures/cellflag.png",   // 11 — флаг
+        "assets/textures/falsemine.png",  // 12 — взорванная мина
+        };
+}
 
 GameWindow::GameWindow(RenderWindow* window)
-    : window_{ window }, rWindow_{ window }, rButton_{ window }, active_{ true } {
+    : field_{ loadDifficulty() }
+    , window_{ window }
+    , rWindow_{ window }
+    , rButton_{ window }
+    , time_{ font, "0", 24 }
+    , minesLeft_{ font, "0", 24 }
+    , active_{ true } {
 
-    // to do
     loadDifficulty();
+    loadTextures();
 
     // меняем размер окна при переключении с начального
     window_->setSize({static_cast<unsigned int>(field_.rows()) * CELL_SIZE, static_cast<unsigned int>(field_.cols()) * CELL_SIZE + CELL_SIZE});
     FloatRect visibleArea({0.f, 0.f}, {static_cast<float>(field_.rows() * CELL_SIZE), static_cast<float>(field_.cols() * CELL_SIZE + CELL_SIZE)});
     window_->setView(View(visibleArea));
 
-    const std::array<std::string, 13> cellFiles = {
-        "assets/textures/new/celldown.png",   // 0  — открытая пустая
-    "assets/textures/new/cell1.png",      // 1
-    "assets/textures/new/cell2.png",      // 2
-    "assets/textures/new/cell3.png",      // 3
-    "assets/textures/new/cell4.png",      // 4
-    "assets/textures/new/cell5.png",      // 5
-    "assets/textures/new/cell6.png",      // 6
-    "assets/textures/new/cell7.png",      // 7
-    "assets/textures/new/cell8.png",      // 8
-    "assets/textures/new/cellmine.png",   // 9  — мина
-    "assets/textures/new/cellup.png",     // 10 — закрытая
-    "assets/textures/new/cellflag.png",    // 11 — флаг
-        "assets/textures/new/falsemine.png",    // 12 — взорванная мина
-    };
-    for (size_t i = 0; i<cellFiles.size(); ++i) {
-       if (!cellTextures_[i].loadFromFile(cellFiles[i])) {
-          std::cerr << "[GameWindow] Error with loading: " << cellFiles[i] << "\n";
-       }
-        cellTextures_[i].setSmooth(true);
-    }
+    time_.setFillColor(Color::Black);
+    time_.setStyle(Text::Bold);
+
+    minesLeft_.setFillColor(Color::Black);
+    minesLeft_.setStyle(Text::Bold);
+    minesLeft_.setPosition({ 10, 0 });
 }
 
-void GameWindow::loadDifficulty() {
+Difficulty GameWindow::loadDifficulty() {
     std::ifstream in(DIFFICULTY_FILE);
+    Difficulty d{ Difficulties::Beginner };
     if (in.is_open()) {
-        in >> difficulty_.rows;
-        in >> difficulty_.cols;
-        in >> difficulty_.mines;
-    } else {
-        difficulty_ = Difficulties::Beginner;
+        in >> d.rows;
+        in >> d.cols;
+        in >> d.mines;
     }
-    field_ = { difficulty_.rows, difficulty_.cols, difficulty_.mines };
+    return d;
+}
+
+void GameWindow::loadTextures() {
+    for (size_t i{ 0 }; i < cellFiles.size(); ++i) {
+        if (!cellTextures_[i].loadFromFile(cellFiles[i])) {
+            std::cerr << "[GameWindow] Error with loading: " << cellFiles[i] << "\n";
+        }
+        cellTextures_[i].setSmooth(true);
+    }
 }
 
 void GameWindow::run() {
@@ -77,9 +93,9 @@ void GameWindow::eventHandler() {
         }
 
         // Получаем координаты курсора мышки относительно окна нашего приложения
-        Vector2i pos = Mouse::getPosition(*window_);
-        int x = pos.x / CELL_SIZE;
-        int y = pos.y / CELL_SIZE - 1; // -1 так как y = 0 под таймер
+        Vector2i pos{ Mouse::getPosition(*window_) };
+        int x{ pos.x / CELL_SIZE };
+        int y{ pos.y / CELL_SIZE - 1 }; // -1 так как y = 0 под таймер
 
         // Определяем, была ли нажата кнопка мыши (на клетку)?
         if (const auto* mouseButtonPressed{ event->getIf<Event::MouseButtonPressed>() }; mouseButtonPressed != nullptr) {
@@ -133,9 +149,9 @@ void GameWindow::eventHandler() {
 }
 
 void GameWindow::drawField() {
-    for (int x = 0; x < field_.rows(); ++x) {
-        for (int y = 0; y < field_.cols(); ++y) {
-            int cellId = 10;
+    for (int x{ 0 }; x < field_.rows(); ++x) {
+        for (int y{ 0 }; y < field_.cols(); ++y) {
+            int cellId{ 10 };
             if (field_.at(x, y).open()) {
                 if (field_.at(x, y).mine()) {
                     if (field_.isExploded(x,y)) {
@@ -153,7 +169,7 @@ void GameWindow::drawField() {
                 cellId = 10;
             }
 
-            sf::Sprite cellSprite(cellTextures_[cellId]);
+            Sprite cellSprite{ cellTextures_[cellId] };
 
             Vector2u texSize = cellTextures_[cellId].getSize();
             cellSprite.setScale(Vector2f{
@@ -170,45 +186,27 @@ void GameWindow::drawField() {
 }
 
 void GameWindow::drawTimer() {
-    Text timeText(font);
-    timeText.setCharacterSize(24);
-    timeText.setFillColor(Color::Black);
-    timeText.setStyle(Text::Bold);
+    if (seconds_ < 10) { time_.setString("00" + std::to_string(seconds_)); }
+    else if (seconds_ < 100) { time_.setString("0" + std::to_string(seconds_)); }
+    else if (seconds_ < 1000) { time_.setString(std::to_string(seconds_)); }
+    else { time_.setString("999"); }
 
-    if (seconds_ < 10) { timeText.setString("00" + std::to_string(seconds_)); }
-    else if (seconds_ < 100) { timeText.setString("0" + std::to_string(seconds_)); }
-    else if (seconds_ < 1000) { timeText.setString(std::to_string(seconds_)); }
-    else { timeText.setString("999"); }
-
-    FloatRect textBounds{ timeText.getLocalBounds() };
-    float textWidth { textBounds.size.x };
-    Vector2u windowSize { window_->getSize() };
-    float x{ static_cast<float>(windowSize.x) - textWidth - 10};
-    float y{ 0 };
-    timeText.setPosition({ x, y });  // Позиция на экране
+    time_.setPosition({ static_cast<float>(window_->getSize().x) - time_.getLocalBounds().size.x - 10, 0 });
 
     if (clock_.getElapsedTime().asSeconds() >= 1.0f && field_.state() == Field::State::playing) {
         ++seconds_;
-        clock_.restart(); // Перезапускаем таймер
+        clock_.restart();
     }
-    window_->draw(timeText);
+    window_->draw(time_);
 }
 
 void GameWindow::drawMinesLeft() {
-    Text minesText(font);
-    minesText.setCharacterSize(24);
-    minesText.setFillColor(Color::Black);
-    minesText.setStyle(Text::Bold);
-    minesText.setString(std::to_string(field_.mines_ - field_.marked_));
-    float x{ 10 };
-    float y{ 0 };
-    minesText.setPosition({ x, y });
-
-    window_->draw(minesText);
+    minesLeft_.setString(std::to_string(field_.mines_ - field_.marked_));
+    window_->draw(minesLeft_);
 }
 
 void GameWindow::render() {
-    window_->clear(Color{ 167, 167, 167 });
+    window_->clear(Color{ 192, 192, 192 });
     drawField();
     drawTimer();
     drawMinesLeft();
@@ -216,7 +214,7 @@ void GameWindow::render() {
         rButton_.setFace(ResetButton::Face::Lost);
     } else if (field_.state() == Field::State::won) {
         rButton_.setFace(ResetButton::Face::Won);
-    } else if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+    } else if (Mouse::isButtonPressed(Mouse::Button::Left)) {
         rButton_.setFace(ResetButton::Face::Pressed);
     } else {
         rButton_.setFace(ResetButton::Face::Idle);

@@ -1,8 +1,8 @@
 #include "AppearanceWindow.h"
 
-#include <SFML/Graphics.hpp>
 #include <fstream>
 #include <string>
+#include <SFML/Graphics.hpp>
 
 #include "GameWindow.h"
 #include "SettingsWindow.h"
@@ -10,7 +10,9 @@
 
 using namespace sf;
 
-static const Font font{ "assets/fonts/Monaco.ttf" };
+namespace {
+    const Font font{ "assets/fonts/Monaco.ttf" };
+}
 
 void centerTextInRect(Text& text, const FloatRect& rect) {
     FloatRect bounds{ text.getLocalBounds() };

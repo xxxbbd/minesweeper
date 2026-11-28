@@ -1,14 +1,16 @@
 #include "SettingsWindow.h"
 
-#include <SFML/Graphics.hpp>
 #include <array>
 #include <fstream>
+#include <SFML/Graphics.hpp>
 
 #include "../game/Difficulty.h"
 
 using namespace sf;
 
-static const Font font{ "assets/fonts/Monaco.ttf" };
+namespace {
+   const Font font{ "assets/fonts/Monaco.ttf" };
+}
 
 int loadSelectedDifficulty() {
     std::ifstream in(DIFFICULTY_FILE);
@@ -29,7 +31,41 @@ void saveDifficulty(const Difficulty& d) {
 }
 
 SettingsWindow::SettingsWindow(RenderWindow* window)
-    : window_{ window }, beginner_{ font }, intermediate_{ font }, expert_{ font }, selectedIdx_{ loadSelectedDifficulty() }, active_{ true } {}
+    : window_{ window }
+    , levels{ font, font, font }
+    , descriptions{ font, font, font }
+    , selectedIdx_{ loadSelectedDifficulty() }
+    , active_{ true } {
+
+    for (auto t: Difficulties::types) {
+        Text& currentText{ levels[t] };
+        currentText.setCharacterSize(24);
+        currentText.setFillColor(Color{202, 202, 202});
+        currentText.setString(Difficulties::levels[t]);
+        float rowY{ startY_ + t * rowSpacing_ };
+        currentText.setPosition({textX_, rowY});
+
+        Text& descText{ descriptions[t] };
+        descText.setCharacterSize(11);
+        descText.setFillColor(Color{202, 202, 202});
+        descText.setString(Difficulties::descriptions[t]);
+        descText.setPosition({textX_, rowY + 26.f});
+
+        FloatRect titleLocal{ currentText.getLocalBounds() };
+        FloatRect descLocal{ descText.getLocalBounds() };
+        float blockTop{ rowY + titleLocal.position.y };
+        float blockBottom{ rowY + 26.f + descLocal.position.y + descLocal.size.y };
+        float centerY{ (blockTop + blockBottom) / 2.f };
+
+        CircleShape& outerCircle{ outerCircles[t] };
+        outerCircle.setRadius(circleRadius_);
+        outerCircle.setOrigin({ circleRadius_, circleRadius_ });
+        outerCircle.setPosition({ circleX_, centerY });
+        outerCircle.setFillColor(Color::Transparent);
+        outerCircle.setOutlineThickness(2.f);
+        outerCircle.setOutlineColor(Color{202, 202, 202});
+    }
+}
 
 void SettingsWindow::run() {
     while (active_ && window_->isOpen()) {
@@ -96,54 +132,28 @@ bool SettingsWindow::inOption(int index, const Text& text, int x, int y) {
     return hitBox.contains(Vector2f(static_cast<float>(x), static_cast<float>(y)));
 }
 
-bool SettingsWindow::inBeginner(int x, int y) { return inOption(0, beginner_, x, y); }
-bool SettingsWindow::inIntermediate(int x, int y) { return inOption(1, intermediate_, x, y); }
-bool SettingsWindow::inExpert(int x, int y) { return inOption(2, expert_, x, y); }
+bool SettingsWindow::inBeginner(int x, int y) { return inOption(0, levels[0], x, y); }
+bool SettingsWindow::inIntermediate(int x, int y) { return inOption(1, levels[1], x, y); }
+bool SettingsWindow::inExpert(int x, int y) { return inOption(2, levels[2], x, y); }
 
 void SettingsWindow::render() {
     window_->clear(Color{ 67, 67, 67 });
+
     Text title{ font, L"Уровень сложности:", 24 };
     title.setFillColor(Color{ 202, 202, 202 });
     FloatRect titleBounds{ title.getLocalBounds() };
     title.setPosition({(static_cast<float>(window_->getSize().x) - titleBounds.size.x) / 2.f - titleBounds.position.x, 65.f});
     window_->draw(title);
 
-    const std::array<std::reference_wrapper<Text>, 3> texts{ beginner_, intermediate_, expert_ };
-
     for (auto t : Difficulties::types) {
-        float rowY{ startY_ + t * rowSpacing_ };
-
-        Text& currentText{ texts[t].get() };
-        currentText.setCharacterSize(24);
-        currentText.setFillColor(Color{ 202, 202, 202 });
-        currentText.setString(Difficulties::levels[t]);
-        currentText.setPosition({ textX_, rowY });
-        window_->draw(currentText);
-
-        Text descText(font, Difficulties::descriptions[t], 11);
-        descText.setFillColor(Color{ 202, 202, 202 });
-        descText.setPosition({ textX_, rowY + 26.f });
-        window_->draw(descText);
-
-        FloatRect titleLocal{ currentText.getLocalBounds() };
-        FloatRect descLocal{ descText.getLocalBounds() };
-        float blockTop{ rowY + titleLocal.position.y };
-        float blockBottom{ rowY + 26.f + descLocal.position.y + descLocal.size.y };
-        float centerY{ (blockTop + blockBottom) / 2.f };
-
-        CircleShape outerCircle(circleRadius_);
-        outerCircle.setOrigin({ circleRadius_, circleRadius_ });
-        outerCircle.setPosition({ circleX_, centerY });
-        outerCircle.setFillColor(Color::Transparent);
-        outerCircle.setOutlineThickness(2.f);
-        outerCircle.setOutlineColor(Color{ 202, 202, 202 });
-        window_->draw(outerCircle);
-
+        window_->draw(levels[t]);
+        window_->draw(descriptions[t]);
+        window_->draw(outerCircles[t]);
         if (t == selectedIdx_) {
             float innerRadius{ 5.5f };
             CircleShape innerCircle(innerRadius);
             innerCircle.setOrigin({ innerRadius, innerRadius });
-            innerCircle.setPosition({ circleX_, centerY });
+            innerCircle.setPosition({ circleX_, outerCircles[t].getPosition().y });
             innerCircle.setFillColor(Color{ 202, 202, 202 });
             window_->draw(innerCircle);
         }

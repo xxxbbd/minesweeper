@@ -1,26 +1,34 @@
 #include "ResetWindow.h"
-#include <SFML/Graphics.hpp>
+
 #include <iostream>
+#include <SFML/Graphics.hpp>
 
 using namespace sf;
 
 namespace {
-    const Color OVERLAY(0, 0, 0, 120);
-    const Color PANEL_FILL(250, 250, 250);
-    const Color PANEL_BORDER(35, 40, 55);
-    const Color SHADOW(0, 0, 0, 70);
-    const Color HEADER(53, 68, 96);
-    const Color YES_NORMAL(60, 160, 90);
-    const Color YES_HOVER(80, 195, 115);
-    const Color NO_NORMAL(205, 85, 85);
-    const Color NO_HOVER(230, 110, 110);
-    const Color TEXT_DARK(30, 34, 45);
+    constexpr Color OVERLAY{ 0, 0, 0, 120 };
+    constexpr Color PANEL_FILL{ 250, 250, 250 };
+    constexpr Color PANEL_BORDER{ 35, 40, 55 };
+    constexpr Color SHADOW{ 0, 0, 0, 70 };
+    constexpr Color HEADER{ 53, 68, 96 };
+    constexpr Color YES_NORMAL{ 60, 160, 90 };
+    constexpr Color YES_HOVER{ 80, 195, 115 };
+    constexpr Color NO_NORMAL{ 205, 85, 85 };
+    constexpr Color NO_HOVER{ 230, 110, 110 };
+    constexpr Color TEXT_DARK{ 30, 34, 45 };
 }
 
-ResetWindow::ResetWindow(RenderWindow* window): window_{ window },font_{},titleText_{ font_ }, questionText_{ font_ },yesText_{ font_ }, noText_{ font_ } {
+ResetWindow::ResetWindow(RenderWindow* window)
+    : window_{ window }
+    , titleText_{ font_, L"Сброс игры", 18 }
+    , questionText_{ font_, L"Вы хотите прекратить текущую игру?", 12 }
+    , yesText_{ font_, L"Да", 16 }
+    , noText_{ font_, L"Нет", 16 } {
+
     if (!font_.openFromFile("assets/fonts/Monaco.ttf")) {
         std::cerr << "[ResetWindow] Font not found!\n";
     }
+
     panel_.setSize({ PANEL_W, PANEL_H });
     panel_.setFillColor(PANEL_FILL);
     panel_.setOutlineColor(PANEL_BORDER);
@@ -42,22 +50,14 @@ ResetWindow::ResetWindow(RenderWindow* window): window_{ window },font_{},titleT
     noButton_.setOutlineColor(PANEL_BORDER);
     noButton_.setOutlineThickness(2.f);
 
-    titleText_.setString(L"Сброс игры");
-    titleText_.setCharacterSize(18);
     titleText_.setStyle(Text::Bold);
     titleText_.setFillColor(Color::White);
 
-    questionText_.setString(L"Вы хотите прекратить текущую игру?");
-    questionText_.setCharacterSize(12);
     questionText_.setFillColor(TEXT_DARK);
 
-    yesText_.setString(L"Да");
-    yesText_.setCharacterSize(16);
     yesText_.setStyle(Text::Bold);
     yesText_.setFillColor(Color::White);
 
-    noText_.setString(L"Нет");
-    noText_.setCharacterSize(16);
     noText_.setStyle(Text::Bold);
     noText_.setFillColor(Color::White);
 }

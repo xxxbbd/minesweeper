@@ -1,10 +1,10 @@
 #ifndef MINESWEEPER_SOUNDMANAGER_H
 #define MINESWEEPER_SOUNDMANAGER_H
 
-#include <SFML/Audio.hpp>
-#include <iostream>
 #include <filesystem>
+#include <iostream>
 #include <memory>
+#include <SFML/Audio.hpp>
 
 class SoundManager {
 public:

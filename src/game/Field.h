@@ -3,7 +3,7 @@
 
 #include <vector>
 #include "Cell.h"
-
+#include "Difficulty.h"
 
 class Field {
 public:
@@ -15,9 +15,7 @@ public:
     };
 
     Field(int rows, int cols, int mines);
-    // reset нужен при изменении уровня сложности
-    void reset(int rows, int cols, int mines);
-    // restart для начала новой игры при той же сложности
+    explicit Field(Difficulty d);
     void restart();
     void reveal(int row, int col);
     void flag(int row, int col);
@@ -26,9 +24,7 @@ public:
     int rows() const;
     int cols() const;
     const Cell& at(int row, int col) const;
-    bool isExploded(int row, int col) const {
-        return row == explodeRow_ && col == explodeCol_;
-    }
+    bool isExploded(int row, int col) const;
 
 private:
     Cell& cell(int row, int col);
@@ -45,8 +41,8 @@ private:
     int mines_{ 0 };
     int marked_{ 0 };
     State state_{ ready };
-    int explodeRow_{-1};
-    int explodeCol_{-1};
+    int explodeRow_{ -1 };
+    int explodeCol_{ -1 };
 
     friend class GameWindow;
 };
